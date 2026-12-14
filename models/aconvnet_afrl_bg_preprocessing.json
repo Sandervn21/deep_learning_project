@@ -1,0 +1,24 @@
+{
+  "data": "data/processed/mstar_afrl_bg.npz",
+  "classes": [
+    "2S1",
+    "BMP2",
+    "BRDM2",
+    "BTR60",
+    "BTR70",
+    "D7",
+    "T62",
+    "T72",
+    "ZIL131",
+    "ZSU234"
+  ],
+  "input_shape": [
+    88,
+    88,
+    1
+  ],
+  "crop": 88,
+  "normalization_mean": 0.044807154685258865,
+  "normalization_std": 0.028391482308506966,
+  "normalization_source": "training split only, raw 128x128 images"
+}
