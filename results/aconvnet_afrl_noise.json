@@ -1,0 +1,51 @@
+{
+  "dataset": "AFRL MSTAR SOC, 10 classes",
+  "model": "models/aconvnet_afrl.keras",
+  "data": "data/processed/mstar_afrl.npz",
+  "classes": [
+    "2S1",
+    "BMP2",
+    "BRDM2",
+    "BTR60",
+    "BTR70",
+    "D7",
+    "T62",
+    "T72",
+    "ZIL131",
+    "ZSU234"
+  ],
+  "n_test": 2425,
+  "crop": 88,
+  "normalization": {
+    "mean": 0.05063466727733612,
+    "std": 0.07661494612693787
+  },
+  "noise_type": "random pixel replacement with uniform values",
+  "noise_percentages": {
+    "1": {
+      "mean": 0.15125773195876288,
+      "std": 0.0031556497269623123
+    },
+    "5": {
+      "mean": 0.11678350515463917,
+      "std": 0.0011187348425773644
+    },
+    "10": {
+      "mean": 0.12024742268041237,
+      "std": 0.004536832177971155
+    },
+    "15": {
+      "mean": 0.11298969072164948,
+      "std": 0.0
+    }
+  },
+  "uniform_value_interval": [
+    0.0,
+    16.770092010498047
+  ],
+  "uniform_interval_source": "global min/max of raw training images",
+  "reps": 5,
+  "seed": 1234,
+  "clean_acc": 0.8049484536082474,
+  "noise_applied_to": "raw AFRL magnitude after centre crop, before normalization"
+}
