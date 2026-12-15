@@ -22,3 +22,4 @@ checkpoints/
 *.pt
 *.npy
 .DS_Store
+models/resnet18*.keras
