@@ -1,0 +1,68 @@
+{
+  "model": "models/aconvnet_afrl.keras",
+  "n_test": 2425,
+  "n_used": 1939,
+  "per_class": {
+    "2S1": {
+      "n": 118,
+      "mask_area_share": 0.3270098665779521,
+      "gradcam_share_in_mask": 0.6879446506500244,
+      "ratio": 2.103742794824918
+    },
+    "BMP2": {
+      "n": 157,
+      "mask_area_share": 0.33637054534926564,
+      "gradcam_share_in_mask": 0.2207747995853424,
+      "ratio": 0.6563440308250058
+    },
+    "BRDM2": {
+      "n": 228,
+      "mask_area_share": 0.2857985129404088,
+      "gradcam_share_in_mask": 0.36268994212150574,
+      "ratio": 1.2690406902051634
+    },
+    "BTR60": {
+      "n": 179,
+      "mask_area_share": 0.3305691340782123,
+      "gradcam_share_in_mask": 0.45913296937942505,
+      "ratio": 1.3889166351229716
+    },
+    "BTR70": {
+      "n": 165,
+      "mask_area_share": 0.3565669609316304,
+      "gradcam_share_in_mask": 0.5193129181861877,
+      "ratio": 1.4564246693786163
+    },
+    "D7": {
+      "n": 196,
+      "mask_area_share": 0.257462657066959,
+      "gradcam_share_in_mask": 0.7473580241203308,
+      "ratio": 2.902782223388472
+    },
+    "T62": {
+      "n": 211,
+      "mask_area_share": 0.31431519525282986,
+      "gradcam_share_in_mask": 0.6340177059173584,
+      "ratio": 2.017139850357426
+    },
+    "T72": {
+      "n": 189,
+      "mask_area_share": 0.3405913846254755,
+      "gradcam_share_in_mask": 0.5441920161247253,
+      "ratio": 1.597785618456366
+    },
+    "ZIL131": {
+      "n": 223,
+      "mask_area_share": 0.2622831968276322,
+      "gradcam_share_in_mask": 0.402732253074646,
+      "ratio": 1.5354862909472407
+    },
+    "ZSU234": {
+      "n": 273,
+      "mask_area_share": 0.25541645854145856,
+      "gradcam_share_in_mask": 0.5398785471916199,
+      "ratio": 2.1137187097282855
+    }
+  },
+  "note": "Correctly classified original test images without fallback masks. Grad-CAM map is 14x14 upsampled to 88x88, explained class = predicted class."
+}

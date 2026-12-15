@@ -106,9 +106,8 @@ def scores(cm, idx):
     return acc, prec[idx], rec[idx], f1[idx], f1[idx].mean()
 
 all_idx = list(range(len(classes)))
-veh_idx = [i for i, c in enumerate(classes) if c != "SLICY"]
 out = {"model": tag, "classes": classes, "confusion_matrix": cm.tolist()}
-for name, idx in [("all classes", all_idx), ("without SLICY", veh_idx)]:
+for name, idx in [("all classes", all_idx)]:
     acc, p, r, f1, mf1 = scores(cm, idx)
     print(f"\nTEST accuracy ({name}): {acc:.4f}   macro F1: {mf1:.4f}")
     for i, pi, ri, fi in zip(idx, p, r, f1):
