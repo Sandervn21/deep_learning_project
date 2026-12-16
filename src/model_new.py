@@ -13,7 +13,7 @@ LR = 0.001
 MOMENTUM = 0.9
 WEIGHT_DECAY = 0.004
 EPOCHS = 100
-PATIENCE = 5
+PATIENCE = 15
 keras.utils.set_random_seed(0)
 
 # ---- data ----
