@@ -1,0 +1,173 @@
+{
+  "k_per_class": 1,
+  "seed": 0,
+  "n_train": 10,
+  "steps": 1000,
+  "test_acc": 0.1797938144329897,
+  "test_macro_f1": 0.15997616187112387,
+  "per_class_recall": {
+    "2S1": 0.0146,
+    "BMP2": 0.0769,
+    "BRDM2": 0.1861,
+    "BTR60": 0.1077,
+    "BTR70": 0.3571,
+    "D7": 0.2591,
+    "T62": 0.2454,
+    "T72": 0.0357,
+    "ZIL131": 0.1314,
+    "ZSU234": 0.3431
+  },
+  "final_train_loss": 0.9117448925971985,
+  "normalization": {
+    "mean": 0.049809109419584274,
+    "std": 0.06808745861053467,
+    "source": "the k training images only"
+  },
+  "train_images": [
+    "MSTAR_PUBLIC_MIXED_TARGETS_CD2/17_DEG/COL2/SCENE1/2S1/HB19981.000",
+    "MSTAR_PUBLIC_TARGETS_CHIPS_T72_BMP2_BTR70_SLICY/TARGETS/TRAIN/17_DEG/BMP2/SN_9563/HB03941.000",
+    "MSTAR_PUBLIC_MIXED_TARGETS_CD2/17_DEG/COL2/SCENE1/BRDM_2/HB19534.001",
+    "MSTAR_PUBLIC_MIXED_TARGETS_CD2/17_DEG/COL1/SCENE1/BTR_60/HB03920.003",
+    "MSTAR_PUBLIC_TARGETS_CHIPS_T72_BMP2_BTR70_SLICY/TARGETS/TRAIN/17_DEG/BTR70/SN_C71/HB03809.004",
+    "MSTAR_PUBLIC_MIXED_TARGETS_CD2/17_DEG/COL2/SCENE1/D7/HB19424.005",
+    "MSTAR_PUBLIC_MIXED_TARGETS_CD2/17_DEG/COL2/SCENE1/T62/HB19995.016",
+    "MSTAR_PUBLIC_TARGETS_CHIPS_T72_BMP2_BTR70_SLICY/TARGETS/TRAIN/17_DEG/T72/SN_132/HB03838.015",
+    "MSTAR_PUBLIC_MIXED_TARGETS_CD2/17_DEG/COL2/SCENE1/ZIL131/HB19483.025",
+    "MSTAR_PUBLIC_MIXED_TARGETS_CD2/17_DEG/COL2/SCENE1/ZSU_23_4/HB19436.026"
+  ],
+  "classes": [
+    "2S1",
+    "BMP2",
+    "BRDM2",
+    "BTR60",
+    "BTR70",
+    "D7",
+    "T62",
+    "T72",
+    "ZIL131",
+    "ZSU234"
+  ],
+  "confusion_matrix": [
+    [
+      4,
+      14,
+      28,
+      35,
+      11,
+      30,
+      73,
+      10,
+      7,
+      62
+    ],
+    [
+      5,
+      15,
+      6,
+      25,
+      49,
+      10,
+      58,
+      1,
+      0,
+      26
+    ],
+    [
+      4,
+      16,
+      51,
+      11,
+      158,
+      5,
+      10,
+      6,
+      1,
+      12
+    ],
+    [
+      0,
+      21,
+      16,
+      21,
+      57,
+      27,
+      34,
+      7,
+      0,
+      12
+    ],
+    [
+      2,
+      5,
+      20,
+      23,
+      70,
+      7,
+      65,
+      1,
+      1,
+      2
+    ],
+    [
+      4,
+      9,
+      25,
+      24,
+      0,
+      71,
+      9,
+      15,
+      27,
+      90
+    ],
+    [
+      15,
+      2,
+      21,
+      25,
+      11,
+      14,
+      67,
+      30,
+      23,
+      65
+    ],
+    [
+      4,
+      19,
+      11,
+      34,
+      22,
+      16,
+      29,
+      7,
+      5,
+      49
+    ],
+    [
+      12,
+      7,
+      27,
+      19,
+      27,
+      33,
+      40,
+      14,
+      36,
+      59
+    ],
+    [
+      9,
+      51,
+      17,
+      12,
+      7,
+      28,
+      49,
+      2,
+      5,
+      94
+    ]
+  ],
+  "n_test": 2425
+}
