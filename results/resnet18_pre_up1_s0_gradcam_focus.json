@@ -1,0 +1,68 @@
+{
+  "model": "models/resnet18_pre_up1_s0.keras",
+  "n_test": 2425,
+  "n_used": 1706,
+  "per_class": {
+    "2S1": {
+      "n": 114,
+      "mask_area_share": 0.3205095965637234,
+      "gradcam_share_in_mask": 0.600652813911438,
+      "ratio": 1.8740556300067501
+    },
+    "BMP2": {
+      "n": 103,
+      "mask_area_share": 0.3467375932760973,
+      "gradcam_share_in_mask": 0.5675379037857056,
+      "ratio": 1.6367936871898146
+    },
+    "BRDM2": {
+      "n": 236,
+      "mask_area_share": 0.27812456226362225,
+      "gradcam_share_in_mask": 0.48074954748153687,
+      "ratio": 1.7285404193314473
+    },
+    "BTR60": {
+      "n": 141,
+      "mask_area_share": 0.326703629623117,
+      "gradcam_share_in_mask": 0.5733645558357239,
+      "ratio": 1.754999038416418
+    },
+    "BTR70": {
+      "n": 158,
+      "mask_area_share": 0.36502249189245733,
+      "gradcam_share_in_mask": 0.5671507716178894,
+      "ratio": 1.5537419863567832
+    },
+    "D7": {
+      "n": 107,
+      "mask_area_share": 0.2482549046111068,
+      "gradcam_share_in_mask": 0.39768731594085693,
+      "ratio": 1.6019313558531185
+    },
+    "T62": {
+      "n": 169,
+      "mask_area_share": 0.3080384432001565,
+      "gradcam_share_in_mask": 0.5000916719436646,
+      "ratio": 1.6234716249968715
+    },
+    "T72": {
+      "n": 183,
+      "mask_area_share": 0.3413614065393127,
+      "gradcam_share_in_mask": 0.6376177072525024,
+      "ratio": 1.8678670026486184
+    },
+    "ZIL131": {
+      "n": 222,
+      "mask_area_share": 0.2644692083612538,
+      "gradcam_share_in_mask": 0.3875255286693573,
+      "ratio": 1.4652954537528382
+    },
+    "ZSU234": {
+      "n": 273,
+      "mask_area_share": 0.2554334869675779,
+      "gradcam_share_in_mask": 0.34555187821388245,
+      "ratio": 1.3528057042017487
+    }
+  },
+  "note": "Grad-CAM uses the final ResNet backbone feature map, upsampled to 88x88. Focus uses correctly classified original test images without fallback masks."
+}
