@@ -1,0 +1,23 @@
+{
+  "upper_limit": 0.4395967125892639,
+  "rule": "pixel = clip(magnitude / upper_limit, 0, 1) * 255",
+  "upper_limit_is": "99th percentile of all training pixels (centre 88x88)",
+  "size": [
+    88,
+    88
+  ],
+  "format": "PNG, 8-bit grey",
+  "test_images": 200,
+  "one_shot_examples": [
+    528,
+    916,
+    1427,
+    1837,
+    2291,
+    2739,
+    3321,
+    3797,
+    4352,
+    5116
+  ]
+}
