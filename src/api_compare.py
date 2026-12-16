@@ -42,7 +42,7 @@ import numpy as np
 ap = argparse.ArgumentParser()
 ap.add_argument("--data", default="data/processed/mstar_afrl.npz")
 ap.add_argument("--base-url", default="http://localhost:8000/v1", help="address of the UvA proxy")
-ap.add_argument("--model", default="sonnet", help="model name as listed by the proxy (test_proxy.py)")
+ap.add_argument("--model", default="claude-sonnet-4.6", help="model name as listed by the proxy (test_proxy.py)")
 ap.add_argument("--prompts", nargs="+", default=["p1", "p2", "p3", "p4"])
 ap.add_argument("--limit", type=int, default=None, help="only the first N images (pilot)")
 ap.add_argument("--cnn", nargs="*", default=[], help="Keras models to score on the same images")
@@ -142,7 +142,8 @@ LABEL_KEYS.update({"zsu23": "ZSU234", "brdm": "BRDM2"})
 
 
 def parse(prompt, answer):
-    answer = answer.strip()
+    # the UvA chat adds source markers such as "[0]" to answers: remove them first
+    answer = re.sub(r"\[\d+\]", "", answer).strip()
     if prompt in ("p3", "p4"):
         m = re.search(r"\{.*\}", answer, re.S)
         try:

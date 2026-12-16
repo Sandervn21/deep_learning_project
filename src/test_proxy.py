@@ -18,7 +18,7 @@ from openai import OpenAI
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--base-url", default="http://localhost:8000/v1")
-ap.add_argument("--model", default="sonnet")
+ap.add_argument("--model", default="claude-sonnet-4.6")
 args = ap.parse_args()
 
 client = OpenAI(base_url=args.base_url, api_key="uva")
