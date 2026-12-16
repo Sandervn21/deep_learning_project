@@ -17,8 +17,8 @@ LR_HEAD = 1e-3       # stage 1: only the new classification layer is trained
 LR_FULL = 1e-4     # stage 2: whole network is fine-tuned
 WEIGHT_DECAY = 1e-4
 EPOCHS_HEAD = 5
-EPOCHS_FULL = 30
-PATIENCE = 10
+EPOCHS_FULL = 100
+PATIENCE = 5
 keras.utils.set_random_seed(SEED)
 tag = f"resnet18_{'pre' if PRETRAINED else 'scratch'}_up{UPSAMPLE}_s{SEED}"
 
