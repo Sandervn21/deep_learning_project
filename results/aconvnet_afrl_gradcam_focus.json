@@ -1,67 +1,67 @@
 {
   "model": "models/aconvnet_afrl.keras",
   "n_test": 2425,
-  "n_used": 1939,
+  "n_used": 2109,
   "per_class": {
     "2S1": {
-      "n": 118,
-      "mask_area_share": 0.3270098665779521,
-      "gradcam_share_in_mask": 0.6879446506500244,
-      "ratio": 2.103742794824918
+      "n": 155,
+      "mask_area_share": 0.3352539322847241,
+      "gradcam_share_in_mask": 0.7814837098121643,
+      "ratio": 2.331020264211149
     },
     "BMP2": {
-      "n": 157,
-      "mask_area_share": 0.33637054534926564,
-      "gradcam_share_in_mask": 0.2207747995853424,
-      "ratio": 0.6563440308250058
+      "n": 161,
+      "mask_area_share": 0.33960413351470664,
+      "gradcam_share_in_mask": 0.294986367225647,
+      "ratio": 0.8686183061811069
     },
     "BRDM2": {
-      "n": 228,
-      "mask_area_share": 0.2857985129404088,
-      "gradcam_share_in_mask": 0.36268994212150574,
-      "ratio": 1.2690406902051634
+      "n": 260,
+      "mask_area_share": 0.2819726438334393,
+      "gradcam_share_in_mask": 0.3649505078792572,
+      "ratio": 1.294276291904518
     },
     "BTR60": {
-      "n": 179,
-      "mask_area_share": 0.3305691340782123,
-      "gradcam_share_in_mask": 0.45913296937942505,
-      "ratio": 1.3889166351229716
+      "n": 176,
+      "mask_area_share": 0.33038041181442523,
+      "gradcam_share_in_mask": 0.5735633373260498,
+      "ratio": 1.7360694424226957
     },
     "BTR70": {
-      "n": 165,
-      "mask_area_share": 0.3565669609316304,
-      "gradcam_share_in_mask": 0.5193129181861877,
-      "ratio": 1.4564246693786163
+      "n": 182,
+      "mask_area_share": 0.35739402642811735,
+      "gradcam_share_in_mask": 0.6620606780052185,
+      "ratio": 1.852467106465135
     },
     "D7": {
-      "n": 196,
-      "mask_area_share": 0.257462657066959,
-      "gradcam_share_in_mask": 0.7473580241203308,
-      "ratio": 2.902782223388472
+      "n": 206,
+      "mask_area_share": 0.2543334520179732,
+      "gradcam_share_in_mask": 0.7157112956047058,
+      "ratio": 2.8140666905041183
     },
     "T62": {
-      "n": 211,
-      "mask_area_share": 0.31431519525282986,
-      "gradcam_share_in_mask": 0.6340177059173584,
-      "ratio": 2.017139850357426
+      "n": 241,
+      "mask_area_share": 0.314238194849285,
+      "gradcam_share_in_mask": 0.6601248383522034,
+      "ratio": 2.100714837255263
     },
     "T72": {
-      "n": 189,
-      "mask_area_share": 0.3405913846254755,
-      "gradcam_share_in_mask": 0.5441920161247253,
-      "ratio": 1.597785618456366
+      "n": 191,
+      "mask_area_share": 0.3406156700272598,
+      "gradcam_share_in_mask": 0.5843583941459656,
+      "ratio": 1.715594570558656
     },
     "ZIL131": {
-      "n": 223,
-      "mask_area_share": 0.2622831968276322,
-      "gradcam_share_in_mask": 0.402732253074646,
-      "ratio": 1.5354862909472407
+      "n": 264,
+      "mask_area_share": 0.261606737572001,
+      "gradcam_share_in_mask": 0.38551339507102966,
+      "ratio": 1.4736371037268348
     },
     "ZSU234": {
       "n": 273,
-      "mask_area_share": 0.25541645854145856,
-      "gradcam_share_in_mask": 0.5398785471916199,
-      "ratio": 2.1137187097282855
+      "mask_area_share": 0.2554122014349287,
+      "gradcam_share_in_mask": 0.5725160241127014,
+      "ratio": 2.2415374868399196
     }
   },
   "note": "Correctly classified original test images without fallback masks. Grad-CAM map is 14x14 upsampled to 88x88, explained class = predicted class."
