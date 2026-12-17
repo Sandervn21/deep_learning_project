@@ -1,8 +1,11 @@
-"""Week 3, part 2: compare our CNNs with Claude, used via the UvA AI proxy.
+"""Week 3, part 2: compare our CNNs with Claude, via the UvA AI chat (aichat.uva.nl).
 
-The UvA proxy (github.com/immischein/UvA-AI-proxy) runs on your own computer and
-speaks the OpenAI API format, also for Claude models. So this script sends OpenAI-style
-requests to http://localhost:8000/v1. Each image is a separate, new request.
+The requests are sent to the UvA chat in exactly the same format as the website itself
+uses when you attach an image: the image goes INSIDE the chat message (a "file" part,
+data URL), so the model sees the pixels. (The UvA-AI-proxy uploads images as documents
+instead; then the model only gets a text description - not usable here.)
+Login: the session cookie that the proxy's start.sh saved (.session_token). The proxy
+server itself does not need to run.
 
 The same 200 test images (20 per vehicle type) are classified by:
   - Claude, with 4 prompts that give more and more information
@@ -14,25 +17,26 @@ The same 200 test images (20 per vehicle type) are classified by:
   - our CNNs, on exactly the same images (see --cnn)
 
 Steps, from the project folder:
-    python src/make_api_images.py              # make the PNGs (once)
-    # start the UvA proxy in another terminal (bash ./start.sh in its folder)
-    python src/test_proxy.py                   # check that images get through
-    python src/api_compare.py --model <name> --limit 10   # small pilot
-    python src/api_compare.py --model <name>              # all 4 prompts, 200 images
+    python src/make_api_images.py                  # make the PNGs (once)
+    python src/test_uva.py                         # check login + that the image arrives
+    python src/api_compare.py --limit 10           # small pilot
+    caffeinate -i python src/api_compare.py        # all 4 prompts, 200 images
     python src/api_compare.py --score-only --cnn models/aconvnet_afrl.keras \
-        models/aconvnet_fewshot_k1_s0.keras    # scores only, no new requests
+        models/aconvnet_fewshot_k1_s0.keras        # scores only, no new requests
 
 Answers are saved as they come in (results/api_responses_<prompt>.jsonl), so a run that
 stops halfway can simply be started again: images already answered are skipped.
+Every request is a new chat, so the chats also appear in your UvA chat history.
 
-Note for the report: the proxy ignores `temperature`, so answers are not fixed
-(temperature 0 is not possible), and it gives no real cost per image.
+Notes for the report: no temperature setting is possible via the UvA chat, so answers
+are not fixed; and there is no cost per image (the UvA pays).
 
-Requires: pip install openai pillow numpy
+Requires only numpy (and tensorflow for --cnn). The HTTP part uses the standard library.
 """
 import argparse
 import base64
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -41,8 +45,9 @@ import numpy as np
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--data", default="data/processed/mstar_afrl.npz")
-ap.add_argument("--base-url", default="http://localhost:8000/v1", help="address of the UvA proxy")
-ap.add_argument("--model", default="claude-sonnet-4.6", help="model name as listed by the proxy (test_proxy.py)")
+ap.add_argument("--session-file", default="~/Programming/UvA-AI-proxy/.session_token",
+                help="cookie file written by the UvA-AI-proxy's start.sh")
+ap.add_argument("--model", default="claude-sonnet-5.5", help="UvA model id (as the website sends it)")
 ap.add_argument("--prompts", nargs="+", default=["p1", "p2", "p3", "p4"])
 ap.add_argument("--limit", type=int, default=None, help="only the first N images (pilot)")
 ap.add_argument("--cnn", nargs="*", default=[], help="Keras models to score on the same images")
@@ -68,7 +73,8 @@ def image_part(i):
     if not path.exists():
         raise SystemExit(f"{path} missing: run  python src/make_api_images.py  first")
     b64 = base64.standard_b64encode(path.read_bytes()).decode()
-    return {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}}
+    return {"type": "file", "url": f"data:image/png;base64,{b64}",
+            "mediaType": "image/png", "filename": f"{i:05d}.png"}
 
 
 def text(t):
@@ -162,8 +168,54 @@ def parse(prompt, answer):
 # ---------------------------------------------------------------------------
 # sending (one new request per image; answers saved line by line)
 # ---------------------------------------------------------------------------
-def run_prompt(client, prompt):
-    import openai
+class UvAError(Exception):
+    pass
+
+
+def ask_uva(cookie, parts):
+    """One new chat on aichat.uva.nl with these message parts; returns (answer, model)."""
+    import random, string, urllib.request, urllib.error
+    from datetime import datetime, timezone
+    rid = lambda n: "".join(random.choices(string.ascii_letters + string.digits, k=n))
+    payload = {"id": rid(36),
+               "message": {"parts": parts, "id": rid(16), "role": "user"},
+               "flags": {"studyMode": False, "enforceInternetSearch": False,
+                         "enforceArtifactCreation": False, "enforceImageGeneration": False,
+                         "regenerate": False, "continue": False, "isNewChat": True},
+               "overrides": {"model": args.model},
+               "requestTime": datetime.now(timezone.utc).isoformat(), "parentMessageId": None}
+    base = os.environ.get("UVA_BASE_URL", "https://aichat.uva.nl")
+    req = urllib.request.Request(f"{base}/api/v1/chat",
+                                 data=json.dumps(payload).encode(), method="POST",
+                                 headers={"Cookie": cookie, "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            body = r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403):
+            raise SystemExit("UvA login expired: run  bash ./start.sh  in the UvA-AI-proxy folder "
+                             "again (log in, then stop it with Control+C) and start this again.")
+        raise UvAError(f"HTTP {e.code}: {e.read()[:300]!r}")
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+        raise UvAError(str(e))
+    text, model = [], None
+    for line in body.split("\n"):              # server-sent events, as in the proxy
+        if not line.startswith("data: "):
+            continue
+        try:
+            ev = json.loads(line[6:])
+        except json.JSONDecodeError:
+            continue
+        if ev.get("type") == "text-delta":
+            text.append(ev.get("delta", ""))
+        elif ev.get("type") == "finish":
+            model = (ev.get("messageMetadata") or {}).get("model")
+        elif ev.get("type") == "error":
+            raise UvAError(str(ev)[:300])
+    return "".join(text), model
+
+
+def run_prompt(cookie, prompt):
     out_file = OUT / f"api_responses_{prompt}.jsonl"
     done = {json.loads(l)["index"] for l in open(out_file)} if out_file.exists() else set()
     todo = [i for i in sub_idx if i not in done]
@@ -173,23 +225,16 @@ def run_prompt(client, prompt):
             for attempt in range(5):
                 try:
                     t0 = time.time()
-                    r = client.chat.completions.create(
-                        model=args.model, temperature=0,      # ignored by the proxy, see note
-                        messages=[{"role": "user", "content": build_content(prompt, i)}])
+                    answer, model = ask_uva(cookie, build_content(prompt, i))
                     break
-                except (openai.APIConnectionError, openai.RateLimitError,
-                        openai.InternalServerError, openai.APITimeoutError) as e:
+                except UvAError as e:
                     wait = 2 ** attempt * 5
-                    print(f"  {type(e).__name__}, retry in {wait}s")
+                    print(f"  error ({e}), retry in {wait}s")
                     time.sleep(wait)
             else:
-                raise SystemExit("The proxy keeps failing; stopped. Check it and run again to continue.")
-            u = getattr(r, "usage", None)
+                raise SystemExit("UvA keeps failing; stopped. Run again later to continue.")
             f.write(json.dumps({"index": i, "name": str(names[i]), "true": classes[y[i]],
-                                "answer": r.choices[0].message.content or "",
-                                "model": getattr(r, "model", args.model),
-                                "input_tokens": getattr(u, "prompt_tokens", None),
-                                "output_tokens": getattr(u, "completion_tokens", None),
+                                "answer": answer, "model": model or args.model,
                                 "seconds": round(time.time() - t0, 2)}) + "\n")
             f.flush()
             if n % 20 == 0:
@@ -252,13 +297,17 @@ if args.dry_run:
     raise SystemExit
 
 if not args.score_only:
-    from openai import OpenAI
-    client = OpenAI(base_url=args.base_url, api_key="uva")   # the proxy accepts any key
+    sf = Path(args.session_file).expanduser()
+    if not sf.exists():
+        raise SystemExit(f"{sf} not found: run  bash ./start.sh  in the UvA-AI-proxy folder once "
+                         "(log in), or give the right path with --session-file")
+    cookie = sf.read_text().strip()
     for p in args.prompts:
-        run_prompt(client, p)
+        run_prompt(cookie, p)
 
-summary = {"n_images": len(sub_idx), "api_model": args.model, "via": "UvA AI proxy (OpenAI format)",
-           "note": "temperature is ignored by the proxy", "results": {}}
+summary = {"n_images": len(sub_idx), "api_model": args.model,
+           "via": "aichat.uva.nl, image inside the message (as the website sends it)",
+           "note": "no temperature setting possible", "results": {}}
 for p in ["p1", "p2", "p3", "p4"]:
     r = score_api(p)
     if r:
