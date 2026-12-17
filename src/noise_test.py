@@ -6,12 +6,17 @@ models/aconvnet_afrl.keras:
     python src/noise_test_afrl.py
 
 For each test image, this script randomly selects 1%, 5%, 10%, or 15% of its
-pixels and replaces them with values drawn uniformly from a fixed interval.
+pixels and replaces them with values drawn from a uniform distribution.
 This follows the noise procedure described by Chen et al. (2016). The article
-does not state the uniform interval's endpoints. By default this script uses
-the global minimum and maximum pixel values in the training split as a
-practical, reproducible interval; pass --uniform-min and --uniform-max to set
-another interval explicitly.
+does not state the uniform interval's endpoints, so the interval is a choice:
+
+  --range image   (default) each image's own [min, max]: the noise has the same
+                  brightness range as the image it is put in, as in Chen's Fig. 4.
+  --range global  the [min, max] of ALL training pixels (0 to 16.8). Almost every
+                  noise pixel is then far brighter than any normal pixel (99% of
+                  training pixels are below 0.44), so this is a much harsher test.
+
+Pass --uniform-min and --uniform-max to set a fixed interval explicitly.
 
 Noise is applied to raw AFRL magnitude values after the 88x88 centre crop and
 before the training-set normalisation. The model is not retrained.
@@ -45,6 +50,8 @@ def parse_args():
                         help="random seed for reproducible corruption draws")
     parser.add_argument("--batch-size", type=int, default=128,
                         help="inference batch size")
+    parser.add_argument("--range", choices=["image", "global"], default="image",
+                        help="interval of the uniform noise (see above)")
     parser.add_argument("--uniform-min", type=float, default=None,
                         help="fixed lower bound for replacement values; defaults to train-set minimum")
     parser.add_argument("--uniform-max", type=float, default=None,
@@ -69,6 +76,7 @@ def replace_random_pixels(images, percent, rng, uniform_min, uniform_max):
 
     Pixel positions are sampled uniformly without replacement. Replacement
     values are independent uniform draws from [uniform_min, uniform_max).
+    uniform_min/uniform_max are numbers, or arrays with one value per image.
     """
     n_images, height, width = images.shape
     n_pixels = height * width
@@ -81,11 +89,9 @@ def replace_random_pixels(images, percent, rng, uniform_min, uniform_max):
     # the n_replace smallest scores selects exactly that many distinct pixels.
     scores = rng.random((n_images, n_pixels))
     selected = np.argpartition(scores, kth=n_replace - 1, axis=1)[:, :n_replace]
-    replacement_values = rng.uniform(
-        low=uniform_min,
-        high=uniform_max,
-        size=(n_images, n_replace),
-    ).astype(np.float32)
+    low = np.broadcast_to(np.asarray(uniform_min, np.float32).reshape(-1, 1), (n_images, 1))
+    high = np.broadcast_to(np.asarray(uniform_max, np.float32).reshape(-1, 1), (n_images, 1))
+    replacement_values = (low + rng.random((n_images, n_replace)) * (high - low)).astype(np.float32)
     rows = np.arange(n_images)[:, None]
     flat[rows, selected] = replacement_values
     return flat.reshape(n_images, height, width)
@@ -136,10 +142,13 @@ def main():
 
     # The article describes uniform replacement noise but does not report its
     # range. Use the training-set raw magnitude range unless explicitly set.
-    if args.uniform_min is None:
+    if args.uniform_min is None and args.range == "global":
         uniform_min = float(x_train.min())
         uniform_max = float(x_train.max())
         uniform_range_source = "global min/max of raw training images"
+    elif args.uniform_min is None:
+        uniform_min = uniform_max = None      # set per image below, after cropping
+        uniform_range_source = "per-image min/max (of the 88x88 crop)"
     else:
         uniform_min = float(args.uniform_min)
         uniform_max = float(args.uniform_max)
@@ -148,6 +157,9 @@ def main():
     x_raw = X[test_mask].astype(np.float32, copy=True)
     y_true = y[test_mask]
     x_raw = centre_crop(x_raw, args.crop)
+    if uniform_min is None:
+        uniform_min = x_raw.min(axis=(1, 2))
+        uniform_max = x_raw.max(axis=(1, 2))
 
     model = tf.keras.models.load_model(model_path, compile=False)
     input_shape = model.input_shape
@@ -176,10 +188,12 @@ def main():
         f"classes: {len(classes)} | test images: {len(y_true)}"
     )
     print(f"normalization mean={mean:.6g}, std={std:.6g}")
-    print(
-        f"uniform replacement interval: [{uniform_min:.6g}, {uniform_max:.6g}) "
-        f"({uniform_range_source})"
-    )
+    if np.ndim(uniform_min) == 0:
+        print(f"uniform replacement interval: [{uniform_min:.6g}, {uniform_max:.6g}) "
+              f"({uniform_range_source})")
+    else:
+        print(f"uniform replacement interval: {uniform_range_source}; median image max "
+              f"{float(np.median(uniform_max)):.3g}")
 
     def accuracy(raw_images):
         # Apply the same train-derived standardisation used by model_new.py.
@@ -217,7 +231,8 @@ def main():
         "normalization": {"mean": mean, "std": std},
         "noise_type": "random pixel replacement with uniform values",
         "noise_percentages": noise_results,
-        "uniform_value_interval": [uniform_min, uniform_max],
+        "uniform_value_interval": ([uniform_min, uniform_max] if np.ndim(uniform_min) == 0
+                                   else "per image: [min, max] of its 88x88 crop"),
         "uniform_interval_source": uniform_range_source,
         "reps": int(args.reps),
         "seed": int(args.seed),
