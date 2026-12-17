@@ -14,8 +14,9 @@ Run from the project folder:
     python src/train_fewshot.py --k 1 --seeds 0 # one run
 
 Output:
-    results/fewshot_k{K}_s{seed}.json     test accuracy, macro F1, confusion matrix, images used
-    results/fewshot_summary.json          mean and spread over seeds per K
+    results/fewshot_summary.json          per K: mean and spread over seeds; under "runs":
+                                          every run (accuracy, macro F1, confusion matrix,
+                                          the training images used)
     models/aconvnet_fewshot_k{K}_s0.keras the seed-0 model for each K (used in part 2)
 
 Differences from model_new.py (and why):
@@ -122,26 +123,29 @@ def run(k, seed):
            "normalization": {"mean": mean, "std": std, "source": "the k training images only"},
            "train_images": names[idx].tolist(), "classes": classes,
            "confusion_matrix": cm.tolist(), "n_test": int(cm.sum())}
-    Path("results").mkdir(exist_ok=True)
-    json.dump(res, open(f"results/fewshot_k{k}_s{seed}.json", "w"), indent=2)
     if seed == 0:
         Path("models").mkdir(exist_ok=True)
         model.save(f"models/aconvnet_fewshot_k{k}_s0.keras")
         json.dump(res["normalization"], open(f"models/aconvnet_fewshot_k{k}_s0_norm.json", "w"))
     print(f"K={k:2d} seed={seed}  train images={len(idx):3d}  test acc {acc:.4f}  macro F1 {mf1:.4f}")
-    return acc, mf1
+    return res
 
 
-summary = {}
+Path("results").mkdir(exist_ok=True)
+OUT = Path("results/fewshot_summary.json")
+summary = json.load(open(OUT)) if OUT.exists() else {}
+summary.setdefault("runs", {})
 for k in args.k:
-    out = [run(k, s) for s in args.seeds]
-    accs, f1s = np.array(out).T
+    runs = [run(k, s) for s in args.seeds]
+    for r in runs:
+        summary["runs"][f"k{k}_s{r['seed']}"] = r
+    accs = np.array([r["test_acc"] for r in runs])
+    f1s = np.array([r["test_macro_f1"] for r in runs])
     summary[str(k)] = {"test_acc_mean": float(accs.mean()), "test_acc_sd": float(accs.std()),
                        "macro_f1_mean": float(f1s.mean()), "seeds": args.seeds,
                        "test_acc_per_seed": accs.round(4).tolist()}
     print(f"  K={k}: mean accuracy {accs.mean():.4f} (sd {accs.std():.4f}) over {len(args.seeds)} seeds")
 
-old = json.load(open("results/fewshot_summary.json")) if Path("results/fewshot_summary.json").exists() else {}
-old.update(summary)
-json.dump({**old, "chance_level": 1 / K_CLASSES}, open("results/fewshot_summary.json", "w"), indent=2)
-print("saved results/fewshot_summary.json")
+summary["chance_level"] = 1 / K_CLASSES
+json.dump(summary, open(OUT, "w"), indent=2)
+print(f"saved {OUT}")
