@@ -23,26 +23,26 @@
   "noise_type": "random pixel replacement with uniform values",
   "noise_percentages": {
     "1": {
-      "mean": 0.7889484536082475,
-      "std": 0.002690227864791753
+      "mean": 0.7605773195876288,
+      "std": 0.0032217773170514865
     },
     "5": {
-      "mean": 0.4891546391752577,
-      "std": 0.0026262570438087625
+      "mean": 0.48296907216494844,
+      "std": 0.0037195784853706155
     },
     "10": {
-      "mean": 0.24115463917525776,
-      "std": 0.0029437638428989293
+      "mean": 0.2312577319587629,
+      "std": 0.0051794865049427045
     },
     "15": {
-      "mean": 0.13195876288659794,
-      "std": 0.0009403508660611468
+      "mean": 0.13187628865979378,
+      "std": 0.0012064939248105416
     }
   },
   "uniform_value_interval": "per image: [min, max] of its 88x88 crop",
   "uniform_interval_source": "per-image min/max (of the 88x88 crop)",
   "reps": 5,
   "seed": 1234,
-  "clean_acc": 0.8049484536082474,
+  "clean_acc": 0.8750515463917525,
   "noise_applied_to": "raw AFRL magnitude after centre crop, before normalization"
 }

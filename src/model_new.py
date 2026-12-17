@@ -13,7 +13,6 @@ LR = 0.001
 MOMENTUM = 0.9
 WEIGHT_DECAY = 0.004
 EPOCHS = 100
-PATIENCE = 15
 keras.utils.set_random_seed(0)
 
 # ---- data ----
@@ -68,10 +67,18 @@ model.compile(
     metrics=["accuracy"])
 model.summary()
 
-# ---- training with early stopping on validation accuracy ----
-stop = keras.callbacks.EarlyStopping(monitor="val_accuracy", patience=PATIENCE,
-                                     restore_best_weights=True)
-history = model.fit(train_ds, validation_data=(xva, yva), epochs=EPOCHS, callbacks=[stop])
+# ---- training as described by Chen et al. (2016, sections III-D and III-E) ----
+# Learning rate 0.001, x0.1 after 50 epochs; the weights of the epoch with the best
+# validation accuracy are kept ("early stopping" in Chen's sense). Chen does not report
+# the total number of epochs; we use EPOCHS = 100.
+import tempfile
+best_file = str(Path(tempfile.gettempdir()) / "aconvnet_afrl_best.weights.h5")
+lr_drop = keras.callbacks.LearningRateScheduler(lambda epoch: LR if epoch < 50 else LR * 0.1)
+best = keras.callbacks.ModelCheckpoint(best_file, monitor="val_accuracy",
+                                       save_best_only=True, save_weights_only=True)
+history = model.fit(train_ds, validation_data=(xva, yva), epochs=EPOCHS, callbacks=[lr_drop, best])
+model.load_weights(best_file)
+print("best epoch:", int(np.argmax(history.history["val_accuracy"])) + 1)
 
 # ---- test (15 degrees) ----
 pred = model.predict(xte).argmax(1)
