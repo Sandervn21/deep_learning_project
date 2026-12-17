@@ -13,7 +13,8 @@ The same 200 test images (20 per vehicle type) are classified by:
       p2  the 10 possible labels
       p3  labels + explanation of radar images and of each vehicle (JSON answer)
       p4  as p3 + ONE labelled example image per vehicle type (one-shot).
-          The examples are the 10 images the K=1 few-shot CNN was trained on.
+          The examples are the 10 images the K=1 few-shot CNN was trained on. The UvA chat
+          allows max 10 images per message, so they are sent as one reference sheet.
   - our CNNs, on exactly the same images (see --cnn)
 
 Steps, from the project folder:
@@ -77,6 +78,24 @@ def image_part(i):
             "mediaType": "image/png", "filename": f"{i:05d}.png"}
 
 
+def example_sheet():
+    """One PNG with the 10 one-shot examples in a 5 x 2 grid, label above each (made once)."""
+    path = IMG_DIR / "oneshot_examples_sheet.png"
+    if not path.exists():
+        from PIL import Image, ImageDraw
+        W, H, BAND, GAP = 88, 88, 16, 6
+        sheet = Image.new("L", (5 * (W + GAP) + GAP, 2 * (H + BAND + GAP) + GAP), 255)
+        draw = ImageDraw.Draw(sheet)
+        for k, j in enumerate(examples):
+            x, yy = GAP + (k % 5) * (W + GAP), GAP + (k // 5) * (H + BAND + GAP)
+            draw.text((x + 2, yy + 2), classes[y[j]], fill=0)
+            sheet.paste(Image.open(IMG_DIR / f"{j:05d}.png"), (x, yy + BAND))
+        sheet.save(path)
+    b64 = base64.standard_b64encode(path.read_bytes()).decode()
+    return {"type": "file", "url": f"data:image/png;base64,{b64}",
+            "mediaType": "image/png", "filename": "reference_sheet.png"}
+
+
 def text(t):
     return {"type": "text", "text": t}
 
@@ -129,10 +148,12 @@ def build_content(prompt, i):
     if prompt == "p3":
         return [text(CONTEXT), image_part(i), text("Classify the vehicle in this image.\n" + ANSWER)]
     if prompt == "p4":
-        parts = [text(CONTEXT + "\nHere is one labelled example image of each type:")]
-        for j in examples:
-            parts += [text(f"Example: {classes[y[j]]}"), image_part(j)]
-        return parts + [text("Now classify the vehicle in this new image:"), image_part(i), text(ANSWER)]
+        # The UvA chat accepts at most 10 images per message, so the 10 labelled examples
+        # go in ONE reference image (pixels unchanged, label above each example).
+        return [text(CONTEXT + "\nThe first image is a reference sheet with one labelled example "
+                     "image of each of the 10 types (the label is written above each example)."),
+                example_sheet(),
+                text("Now classify the vehicle in this new image:"), image_part(i), text(ANSWER)]
     raise ValueError(prompt)
 
 
@@ -293,7 +314,7 @@ def score_cnn(path):
 if args.dry_run:
     for p, t in [("p1", P1), ("p2", P2), ("p3", CONTEXT + "\n" + ANSWER)]:
         print(f"--- {p} ---\n{t}\n")
-    print("--- p4 --- = p3 + one labelled example image per type")
+    print("--- p4 --- = p3 + one reference sheet with a labelled example per type")
     raise SystemExit
 
 if not args.score_only:
