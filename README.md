@@ -15,7 +15,7 @@ The full explanation of the project is in the Jupyter notebook **`notebook.ipynb
 ## How to run
 
 1. Clone this repository.
-2. Install the required packages (see the first cells of the notebook).
+2. Install the required packages: `pip install -r requirements.txt`.
 3. Add the MSTAR data as described in the notebook.
 4. Open the notebook and run the cells from top to bottom.
 
