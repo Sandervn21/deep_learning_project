@@ -1,6 +1,6 @@
 # Detecting military vehicles from radar images
 
-Deep learning project for the MSc Behavioural Data Science, University of Amsterdam (December 2026).
+Project for the course Deep Learning in Python, MSc Behavioural Data Science, University of Amsterdam (December 2026).
 
 **Authors:** Dirkje Cox and Sander van Nieuwenhuijzen
 
