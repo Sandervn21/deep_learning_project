@@ -1,23 +1,12 @@
-contourpy==1.4.0
-cycler==0.12.1
-filelock==4.3.2
-fonttools==4.69.1
-fsspec==2026.9.0
-Jinja2==3.1.6
-kiwisolver==1.5.1
-MarkupSafe==3.0.4
-matplotlib==3.11.2
-mpmath==1.3.0
-networkx==3.7
-numpy==2.5.5
-packaging==26.4
-pillow==13.0.0
-pyparsing==3.3.3
-python-dateutil==4.0.0
-setuptools==84.2.1
-sympy==1.14.0
-torch==2.15.0
-torchvision==0.29.2
-tqdm==4.70.1
-typing_extensions==4.16.0
-tzdata==2026.6
+# Packages used by notebook.ipynb and the scripts in src/.
+# Tested with TensorFlow 2.22, NumPy 2.5, pandas 3.0 and matplotlib 3.11.
+# Colab and Kaggle already include
+# all of them except keras-hub, which is only needed to retrain ResNet-18.
+tensorflow>=2.16
+numpy>=1.26
+pandas>=2.0
+matplotlib>=3.8
+pillow>=10.0
+ipython>=8.0
+jupyter
+keras-hub>=0.15    # only for src/train_resnet18.py

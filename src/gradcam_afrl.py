@@ -1,5 +1,8 @@
 """Grad-CAM for the A-ConvNets on original, background-only and vehicle-only AFRL test images.
 
+Method: Selvaraju et al. (2017), Grad-CAM. The gradients are computed with tf.GradientTape,
+the usual Keras approach; written with help of Claude (Anthropic).
+
 Run from the repository root:
     python src/gradcam_afrl.py --model models/aconvnet_afrl.keras
 
