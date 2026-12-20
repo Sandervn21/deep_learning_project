@@ -19,6 +19,10 @@ The full explanation of the project is in the Jupyter notebook **`notebook.ipynb
 3. Add the MSTAR data as described in the notebook.
 4. Open the notebook and run the cells from top to bottom.
 
+## Note on the result files
+
+The final A-ConvNets model was trained with `src/model_new.py`; its results are `results/aconvnet_afrl.json` and `results/training_curves.png`. ResNet-18 was trained on a T4 GPU in Google Colab, because training on a laptop took too long, and its output was uploaded by hand. An earlier, incorrect ResNet-18 run produced files with the same names, so the Colab files were renamed `results/resnet18_pre_up1_s0_correct.json` and `results/resnet18_pre_up1_s0_curves_correct.png`. Running `src/train_resnet18.py` again writes files without `_correct` in the name.
+
 ## Reference
 
 Chen, S., Wang, H., Xu, F., & Jin, Y.-Q. (2016). Target classification using deep convolutional networks for SAR images. *IEEE TGRS*, 54(8).
